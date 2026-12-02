@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Login UMKM Admin - Peyek Enak</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 pb-10">
+    <%- include('partials/navbar') %>
+    <div class="max-w-md mx-auto mt-12 p-6 bg-white rounded-xl shadow-md">
+        <h1 class="text-2xl font-bold text-gray-800 mb-1">Login UMKM Admin</h1>
+        <p class="text-sm text-gray-500 mb-6">Masuk untuk mengelola katalog produk, pesanan, dan pesan pelanggan.</p>
+
+        <% if (error) { %>
+            <div class="bg-red-100 text-red-700 p-3 rounded mb-4 text-sm font-medium"><%= error %></div>
+        <% } %>
+        <% if (success) { %>
+            <div class="bg-green-100 text-green-700 p-3 rounded mb-4 text-sm font-medium"><%= success %></div>
+        <% } %>
+
+        <form action="/login" method="POST" class="space-y-4">
+            <div>
+                <label class="block text-sm font-medium">Email Admin (@gmail.com)</label>
+                <input type="email" name="email" placeholder="admin@gmail.com" required class="w-full p-2 border rounded">
+            </div>
+            <div>
+                <label class="block text-sm font-medium">Password</label>
+                <input type="password" name="password" placeholder="Minimal 6 karakter" required class="w-full p-2 border rounded">
+            </div>
+            <button type="submit" class="w-full bg-orange-500 text-white py-2 rounded-lg hover:bg-orange-600 font-semibold">Login</button>
+        </form>
+        <p class="text-sm text-center text-gray-600 mt-4">
+            Belum punya akun admin? <a href="/register" class="text-orange-600 font-semibold hover:underline">Registrasi di sini</a>
+        </p>
+    </div>
+</body>
+</html>

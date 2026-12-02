@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title><%= title %></title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 pb-10">
+    <%- include('partials/navbar') %>
+    <div class="max-w-5xl mx-auto mt-10 p-4">
+        <h1 class="text-3xl font-bold text-gray-800 mb-2">Gallery Produk Unggulan</h1>
+        <p class="text-gray-600 mb-8">6 varian peyek favorit pelanggan Peyek Enak.</p>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <% unggulan.forEach((item, idx) => { %>
+                <div class="bg-white rounded-xl shadow-md overflow-hidden border">
+                    <div class="h-40 bg-orange-100 flex items-center justify-center text-orange-600 font-bold text-lg">
+                        Foto Produk #<%= idx + 1 %>
+                    </div>
+                    <div class="p-5">
+                        <h2 class="text-lg font-bold text-gray-800"><%= item.nama %></h2>
+                        <p class="text-orange-500 font-semibold text-sm mb-2"><%= item.harga %></p>
+                        <p class="text-gray-600 text-sm mb-4"><%= item.ket %></p>
+                        <a href="/katalog" class="text-sm text-orange-600 font-semibold hover:underline">Lihat di Katalog &rarr;</a>
+                    </div>
+                </div>
+            <% }) %>
+        </div>
+    </div>
+</body>
+</html>

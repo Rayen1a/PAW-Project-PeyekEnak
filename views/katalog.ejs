@@ -11,15 +11,24 @@
     <div class="max-w-5xl mx-auto mt-10 p-4">
         <div class="flex justify-between items-center mb-8">
             <h1 class="text-3xl font-bold text-gray-800">Katalog Peyek Enak</h1>
-            <a href="/katalog/tambah" class="bg-blue-600 text-white px-4 py-2 rounded shadow hover:bg-blue-700 font-medium">+ Tambah Produk</a>
+            <% if (isAdmin) { %>
+                <a href="/katalog/tambah" class="bg-blue-600 text-white px-4 py-2 rounded shadow hover:bg-blue-700 font-medium">+ Tambah Produk</a>
+            <% } %>
         </div>
         
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
             <% products.forEach(product => { %>
+                <% const stokTersedia = Number(product.stok ?? 0); %>
                 <div class="bg-white p-5 rounded-xl shadow-md border hover:shadow-lg transition flex flex-col justify-between">
                     <div>
                         <h2 class="text-xl font-semibold text-gray-800"><%= product.nama %></h2>
-                        <p class="text-sm text-gray-500 mb-2">Varian: <%= product.varian %></p>
+                        <div class="flex justify-between items-center mb-2 mt-1">
+                            <p class="text-sm text-gray-500">Varian: <%= product.varian %></p>
+                            <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full <%= stokTersedia > 0 ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700' %>">
+                                <%= stokTersedia > 0 ? `Stok: ${stokTersedia} bks` : 'Stok Habis' %>
+                            </span>
+                        </div>
+
                         <!-- Format angka Rp. 10.000 -->
                         <p class="text-2xl font-bold text-orange-500 mb-3">
                             Rp. <%= Number(product.harga).toLocaleString('id-ID') %>
@@ -30,23 +39,42 @@
                     </div>
                     
                     <div class="space-y-2 mt-2">
-                        <!-- Tombol Lihat Deskripsi & Review -->
-                        <a href="/katalog/detail/<%= product.id %>" class="block text-center bg-orange-500 text-white px-4 py-2 rounded-lg hover:bg-orange-600 font-medium">
-                            Lihat Deskripsi & Review
+                        <!-- Tombol Pelanggan: Tambah ke Keranjang & Beli Langsung -->
+                        <% if (stokTersedia > 0) { %>
+                            <div class="flex space-x-2">
+                                <form action="/keranjang/tambah/<%= product.id %>" method="POST" class="w-1/2">
+                                    <button type="submit" class="w-full bg-green-600 text-white px-3 py-2 rounded-lg hover:bg-green-700 font-medium">
+                                        + Keranjang
+                                    </button>
+                                </form>
+                                <a href="/katalog/pesan/<%= product.id %>" class="w-1/2 text-center bg-emerald-700 text-white px-3 py-2 rounded-lg hover:bg-emerald-800 font-medium">
+                                    Beli Langsung
+                                </a>
+                            </div>
+                        <% } else { %>
+                            <button disabled class="w-full bg-gray-300 text-gray-500 px-3 py-2 rounded-lg font-medium cursor-not-allowed">
+                                Stok Habis
+                            </button>
+                        <% } %>
+
+                        <!-- Tombol Detail & Review -->
+                        <a href="/katalog/detail/<%= product.id %>" class="block text-center bg-orange-500 text-white px-3 py-2 rounded-lg hover:bg-orange-600 font-medium">
+                            Detail & Review
                         </a>
 
-                        <div class="flex space-x-2">
-                            <!-- Tombol Edit / Update -->
-                            <a href="/katalog/edit/<%= product.id %>" class="bg-yellow-500 text-white px-3 py-2 rounded-lg hover:bg-yellow-600 font-medium w-1/2 text-center">
-                                Edit
-                            </a>
-                            <!-- Tombol Hapus -->
-                            <form action="/katalog/hapus/<%= product.id %>" method="POST" class="w-1/2" onsubmit="return confirm('Yakin hapus produk ini?');">
-                                <button type="submit" class="bg-red-500 text-white px-3 py-2 rounded-lg hover:bg-red-600 font-medium w-full">
-                                    Hapus
-                                </button>
-                            </form>
-                        </div>
+                        <!-- Tombol Khusus UMKM Admin (Hanya muncul jika sudah login) -->
+                        <% if (isAdmin) { %>
+                            <div class="flex space-x-2">
+                                <a href="/katalog/edit/<%= product.id %>" class="bg-yellow-500 text-white px-3 py-2 rounded-lg hover:bg-yellow-600 font-medium w-1/2 text-center">
+                                    Edit
+                                </a>
+                                <form action="/katalog/hapus/<%= product.id %>" method="POST" class="w-1/2" onsubmit="return confirm('Yakin hapus produk ini?');">
+                                    <button type="submit" class="bg-red-500 text-white px-3 py-2 rounded-lg hover:bg-red-600 font-medium w-full">
+                                        Hapus
+                                    </button>
+                                </form>
+                            </div>
+                        <% } %>
                     </div>
                 </div>
             <% }) %>

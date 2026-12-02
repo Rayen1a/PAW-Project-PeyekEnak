@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard UMKM Admin - Peyek Enak</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 pb-10">
+    <%- include('partials/navbar') %>
+    <div class="max-w-6xl mx-auto mt-8 p-4 space-y-10">
+        <!-- Header Dashboard -->
+        <div class="bg-white p-5 rounded-xl shadow flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+            <div>
+                <h1 class="text-2xl font-bold text-gray-800">Dashboard Pengelola UMKM Peyek Enak</h1>
+                <p class="text-sm text-gray-500">Halo, <strong><%= adminUser ? adminUser.nama : 'Admin' %></strong>! Anda memiliki akses penuh untuk mengelola katalog produk, inventory stok, pesanan, dan pesan pelanggan.</p>
+            </div>
+            <a href="/katalog/tambah" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 font-medium shadow">
+                + Tambah Produk Baru
+            </a>
+        </div>
+
+    <!-- NOTIFIKASI PERINGATAN STOK MENIPIS / HABIS -->
+    <% if (typeof lowStockProducts !== 'undefined' && lowStockProducts.length > 0) { %>
+        <div class="bg-amber-50 border-l-4 border-red-500 p-4 rounded-xl shadow-sm">
+            <div class="flex items-start gap-3">
+                <span class="text-2xl">⚠️</span>
+                <div class="w-full">
+                    <h2 class="text-base font-bold text-red-800">
+                        Peringatan Inventory: <%= lowStockProducts.length %> Produk Perlu Segera Di-restock!
+                    </h2>
+                    <p class="text-xs text-amber-900 mt-0.5 mb-2">
+                        Stok produk berikut sudah menipis (≤ 3 bungkus) atau habis. Segera lakukan update stok pada tabel di bawah agar pelanggan tetap bisa memesan:
+                    </p>
+                    <div class="flex flex-wrap gap-2">
+                        <% lowStockProducts.forEach(item => { %>
+                            <% const sisa = Number(item.stok ?? 0); %>
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold <%= sisa === 0 ? 'bg-red-600 text-white' : 'bg-amber-200 text-amber-950' %>">
+                                <%= item.nama %> (<%= item.varian %>) — 
+                                <strong><%= sisa === 0 ? 'HABIS (0 bks)' : `Sisa ${sisa} bks` %></strong>
+                            </span>
+                        <% }) %>
+                    </div>
+                </div>
+            </div>
+        </div>
+    <% } %>
+
+        <!-- 1. CRUD KATALOG PRODUK & INVENTORY STOK -->
+        <div>
+            <h2 class="text-xl font-bold text-gray-800 mb-3">Kelola Katalog Produk & Inventory (<%= products.length %>)</h2>
+            <div class="bg-white rounded-xl shadow overflow-x-auto">
+                <table class="w-full text-left border-collapse text-sm">
+                    <thead class="bg-gray-800 text-white">
+                        <tr>
+                            <th class="p-3">Nama Produk</th>
+                            <th class="p-3">Varian</th>
+                            <th class="p-3">Harga</th>
+                            <th class="p-3">Stok Inventory</th>
+                            <th class="p-3 text-center">Aksi CRUD</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% if (products.length === 0) { %>
+                            <tr><td colspan="5" class="p-4 text-center text-gray-500">Belum ada produk di katalog.</td></tr>
+                        <% } %>
+                        <% products.forEach(p => { %>
+                            <tr class="border-b hover:bg-gray-50">
+                                <td class="p-3 font-semibold text-gray-800"><%= p.nama %></td>
+                                <td class="p-3"><%= p.varian %></td>
+                                <td class="p-3 text-orange-600 font-bold">Rp. <%= Number(p.harga).toLocaleString('id-ID') %></td>
+                                <td class="p-3">
+                                    <form action="/dashboard/produk/<%= p.id %>/stok" method="POST" class="flex items-center space-x-1.5">
+                                        <input type="number" name="stok" value="<%= p.stok %>" min="0" class="w-16 p-1 border rounded text-center font-semibold <%= p.stok === 0 ? 'border-red-500 text-red-600 bg-red-50' : (p.stok <= 3 ? 'border-yellow-500 text-yellow-700 bg-yellow-50' : 'text-gray-800') %>">
+                                        <button type="submit" class="bg-emerald-600 text-white px-2.5 py-1 rounded text-xs hover:bg-emerald-700 font-medium">Update</button>
+                                    </form>
+                                    <% if (p.stok === 0) { %>
+                                        <span class="text-xs text-red-600 font-semibold">Stok Habis!</span>
+                                    <% } else if (p.stok <= 3) { %>
+                                        <span class="text-xs text-yellow-600 font-medium">Stok Menipis</span>
+                                    <% } %>
+                                </td>
+                                <td class="p-3 flex justify-center space-x-2">
+                                    <a href="/katalog/edit/<%= p.id %>" class="bg-yellow-500 text-white px-3 py-1 rounded hover:bg-yellow-600 font-medium">Edit</a>
+                                    <form action="/katalog/hapus/<%= p.id %>" method="POST" onsubmit="return confirm('Yakin ingin menghapus produk ini?');">
+                                        <button type="submit" class="bg-red-500 text-white px-3 py-1 rounded hover:bg-red-600 font-medium">Hapus</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        <% }) %>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 2. KELOLA PESANAN MASUK -->
+        <div>
+            <h2 class="text-xl font-bold text-gray-800 mb-3">Kelola Pesanan Masuk (<%= orders.length %>)</h2>
+            <div class="bg-white rounded-xl shadow overflow-x-auto">
+                <table class="w-full text-left border-collapse text-sm">
+                    <thead class="bg-orange-500 text-white">
+                        <tr>
+                            <th class="p-3">Waktu</th>
+                            <th class="p-3">Pembeli & Kontak</th>
+                            <th class="p-3">Produk & Total</th>
+                            <th class="p-3">Alamat & Catatan</th>
+                            <th class="p-3">Status & Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% if (orders.length === 0) { %>
+                            <tr><td colspan="5" class="p-4 text-center text-gray-500">Belum ada pesanan masuk.</td></tr>
+                        <% } %>
+                        <% orders.forEach(o => { %>
+                            <tr class="border-b hover:bg-gray-50">
+                                <td class="p-3 text-gray-500"><%= new Date(o.created_at).toLocaleString('id-ID') %></td>
+                                <td class="p-3">
+                                    <strong><%= o.nama_pembeli %></strong><br>
+                                    <span class="text-gray-600"><%= o.kontak_pembeli %></span>
+                                </td>
+                                <td class="p-3">
+                                    <%= o.nama_produk %> (<%= o.varian %>) x <%= o.jumlah %><br>
+                                    <strong class="text-orange-600">Rp. <%= Number(o.total_harga).toLocaleString('id-ID') %></strong>
+                                </td>
+                                <td class="p-3">
+                                    <%= o.alamat %><br>
+                                    <span class="text-xs text-gray-500">Catatan: <%= o.catatan %></span>
+                                </td>
+                                <td class="p-3 space-y-2">
+                                    <form action="/dashboard/order/<%= o.id %>/status" method="POST" class="flex space-x-1">
+                                        <select name="status" class="border rounded px-2 py-1 text-xs bg-white">
+                                            <option value="Baru" <%= o.status === 'Baru' ? 'selected' : '' %>>Baru</option>
+                                            <option value="Diproses" <%= o.status === 'Diproses' ? 'selected' : '' %>>Diproses</option>
+                                            <option value="Selesai" <%= o.status === 'Selesai' ? 'selected' : '' %>>Selesai</option>
+                                        </select>
+                                        <button type="submit" class="bg-blue-600 text-white px-2.5 py-1 rounded text-xs hover:bg-blue-700 font-medium">Simpan</button>
+                                    </form>
+                                    <form action="/dashboard/order/<%= o.id %>/hapus" method="POST" onsubmit="return confirm('Yakin ingin menghapus riwayat pesanan ini?');">
+                                        <button type="submit" class="bg-red-500 text-white px-2.5 py-1 rounded text-xs hover:bg-red-600 w-full font-medium">Hapus Order</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        <% }) %>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 3. KELOLA PESAN MASUK PELANGGAN -->
+        <div>
+            <h2 class="text-xl font-bold text-gray-800 mb-3">Pesan Masuk dari Kontak Kami (<%= messages.length %>)</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <% if (messages.length === 0) { %>
+                    <p class="text-gray-500 text-sm">Belum ada pesan masuk.</p>
+                <% } %>
+                <% messages.forEach(m => { %>
+                    <div class="bg-white p-4 rounded-xl shadow border flex justify-between items-start gap-3">
+                        <div>
+                            <p class="font-bold text-gray-800 text-sm">
+                                <%= m.nama %> <span class="text-orange-600 font-normal">(<%= m.kontak %>)</span>
+                            </p>
+                            <p class="text-xs text-gray-400 mb-2"><%= new Date(m.created_at).toLocaleString('id-ID') %></p>
+                            <p class="text-gray-700 text-sm"><%= m.pesan %></p>
+                        </div>
+                        <form action="/dashboard/pesan/<%= m.id %>/hapus" method="POST" onsubmit="return confirm('Yakin ingin menghapus pesan ini?');">
+                            <button type="submit" class="bg-red-500 text-white px-2.5 py-1 rounded text-xs hover:bg-red-600 font-medium">Hapus</button>
+                        </form>
+                    </div>
+                <% }) %>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
