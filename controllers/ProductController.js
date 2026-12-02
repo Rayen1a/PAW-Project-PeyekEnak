@@ -6,6 +6,12 @@ function isValidHarga(harga) {
     return !isNaN(num) && num > 0;
 }
 
+// Fungsi murni untuk Unit Testing: validasi stok tidak boleh negatif atau bukan angka
+function isValidStok(stok) {
+    const num = Number(stok);
+    return !isNaN(num) && Number.isInteger(num) && num >= 0;
+}
+
 // ================= API ENDPOINTS (CRUD) ================= //
 exports.apiGetAll = async (req, res) => {
     try {
@@ -99,3 +105,15 @@ exports.prosesTambahReview = async (req, res) => {
     await ProductModel.addReview(req.params.id, req.body);
     res.redirect(`/katalog/detail/${req.params.id}`);
 };
+
+// 5. Update Stok Produk (Admin)
+exports.prosesUpdateStok = async (req, res) => {
+    const stokBaru = parseInt(req.body.stok, 10);
+    if (isValidStok(stokBaru)) {
+        await ProductModel.updateStok(req.params.id, stokBaru);
+    }
+    res.redirect('/dashboard');
+};
+
+exports.isValidHarga = isValidHarga;
+exports.isValidStok = isValidStok;
