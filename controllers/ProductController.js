@@ -1,15 +1,21 @@
 const ProductModel = require('../models/ProductModel');
 
-// Helper validasi harga (tidak boleh minus atau <= 0)
-function isValidHarga(harga) {
-    const num = Number(harga);
-    return !isNaN(num) && num > 0;
+// Sanitasi Input: hapus spasi awal/akhir dan bersihkan tag HTML berbahaya
+function sanitizeText(input) {
+    if (typeof input !== 'string') return '';
+    return input.trim().replace(/<[^>]*>/g, '');
 }
 
-// Fungsi murni untuk Unit Testing: validasi stok tidak boleh negatif atau bukan angka
+// Helper validasi harga (bilangan bulat positif Rp 1 s.d. Rp 100.000.000)
+function isValidHarga(harga) {
+    const num = Number(harga);
+    return !isNaN(num) && Number.isInteger(num) && num > 0 && num <= 100000000;
+}
+
+// Fungsi murni untuk Unit Testing: validasi stok (0 s.d. 100.000)
 function isValidStok(stok) {
     const num = Number(stok);
-    return !isNaN(num) && Number.isInteger(num) && num >= 0;
+    return !isNaN(num) && Number.isInteger(num) && num >= 0 && num <= 100000;
 }
 
 // ================= API ENDPOINTS (CRUD) ================= //
@@ -29,20 +35,46 @@ exports.apiGetById = async (req, res) => {
 
 exports.apiCreate = async (req, res) => {
     try {
-        if (!isValidHarga(req.body.harga)) {
-            return res.status(400).json({ error: "Harga harus berupa angka positif lebih dari 0 (tidak boleh minus)." });
+        const nama = sanitizeText(req.body.nama);
+        const varian = sanitizeText(req.body.varian);
+        const deskripsi = sanitizeText(req.body.deskripsi);
+        const harga = Number(req.body.harga);
+        const stok = Number(req.body.stok ?? 0);
+
+        if (!nama || !varian) {
+            return res.status(400).json({ error: "Nama dan varian produk wajib diisi." });
         }
-        const newProduct = await ProductModel.createProduct(req.body);
+        if (!isValidHarga(harga)) {
+            return res.status(400).json({ error: "Harga harus berupa angka bulat positif (1 - 100.000.000)." });
+        }
+        if (!isValidStok(stok)) {
+            return res.status(400).json({ error: "Stok harus berupa angka bulat (0 - 100.000)." });
+        }
+
+        const newProduct = await ProductModel.createProduct({ nama, varian, harga, deskripsi, stok });
         res.status(201).json({ status: "success", data: newProduct });
     } catch (err) { res.status(500).json({ error: err.message }); }
 };
 
 exports.apiUpdate = async (req, res) => {
     try {
-        if (!isValidHarga(req.body.harga)) {
-            return res.status(400).json({ error: "Harga harus berupa angka positif lebih dari 0 (tidak boleh minus)." });
+        const nama = sanitizeText(req.body.nama);
+        const varian = sanitizeText(req.body.varian);
+        const deskripsi = sanitizeText(req.body.deskripsi);
+        const harga = Number(req.body.harga);
+        const stok = Number(req.body.stok ?? 0);
+
+        if (!nama || !varian) {
+            return res.status(400).json({ error: "Nama dan varian produk wajib diisi." });
         }
-        const updated = await ProductModel.updateProduct(req.params.id, req.body);
+        if (!isValidHarga(harga)) {
+            return res.status(400).json({ error: "Harga harus berupa angka bulat positif (1 - 100.000.000)." });
+        }
+        if (!isValidStok(stok)) {
+            return res.status(400).json({ error: "Stok harus berupa angka bulat (0 - 100.000)." });
+        }
+
+        const updated = await ProductModel.updateProduct(req.params.id, { nama, varian, harga, deskripsi, stok });
         res.json({ status: "success", data: updated });
     } catch (err) { res.status(500).json({ error: err.message }); }
 };
@@ -56,18 +88,34 @@ exports.apiDelete = async (req, res) => {
 
 // ================= WEB VIEWS (FRONTEND) ================= //
 exports.showKatalog = async (req, res) => {
-    const products = await ProductModel.getAllProducts();
-    res.render('katalog', { products });
+    const search = req.query.search ? sanitizeText(req.query.search) : '';
+    const products = search
+        ? await ProductModel.searchProducts(search)
+        : await ProductModel.getAllProducts();
+    res.render('katalog', { products, search });
 };
 
 // 1. Tambah Produk
 exports.formTambah = (req, res) => res.render('form-tambah', { error: null });
 
 exports.prosesTambah = async (req, res) => {
-    if (!isValidHarga(req.body.harga)) {
-        return res.render('form-tambah', { error: "Harga tidak valid! Masukkan angka positif (contoh: 10000), tidak boleh minus." });
+    const nama = sanitizeText(req.body.nama);
+    const varian = sanitizeText(req.body.varian);
+    const deskripsi = sanitizeText(req.body.deskripsi);
+    const harga = Number(req.body.harga);
+    const stok = Number(req.body.stok ?? 0);
+
+    if (!nama || !varian) {
+        return res.render('form-tambah', { error: "Nama produk dan varian wajib diisi (tidak boleh kosong/spasi saja)." });
     }
-    await ProductModel.createProduct(req.body);
+    if (!isValidHarga(harga)) {
+        return res.render('form-tambah', { error: "Harga tidak valid! Masukkan angka bulat Rp 1 - Rp 100.000.000." });
+    }
+    if (!isValidStok(stok)) {
+        return res.render('form-tambah', { error: "Stok tidak valid! Masukkan angka bulat 0 - 100.000." });
+    }
+
+    await ProductModel.createProduct({ nama, varian, harga, deskripsi, stok });
     res.redirect('/katalog');
 };
 
@@ -79,11 +127,24 @@ exports.formEdit = async (req, res) => {
 };
 
 exports.prosesEdit = async (req, res) => {
-    if (!isValidHarga(req.body.harga)) {
-        const product = await ProductModel.getProductById(req.params.id);
-        return res.render('form-edit', { product, error: "Harga tidak valid! Masukkan angka positif (contoh: 10000), tidak boleh minus." });
+    const product = await ProductModel.getProductById(req.params.id);
+    const nama = sanitizeText(req.body.nama);
+    const varian = sanitizeText(req.body.varian);
+    const deskripsi = sanitizeText(req.body.deskripsi);
+    const harga = Number(req.body.harga);
+    const stok = Number(req.body.stok ?? 0);
+
+    if (!nama || !varian) {
+        return res.render('form-edit', { product, error: "Nama produk dan varian wajib diisi (tidak boleh kosong/spasi saja)." });
     }
-    await ProductModel.updateProduct(req.params.id, req.body);
+    if (!isValidHarga(harga)) {
+        return res.render('form-edit', { product, error: "Harga tidak valid! Masukkan angka bulat Rp 1 - Rp 100.000.000." });
+    }
+    if (!isValidStok(stok)) {
+        return res.render('form-edit', { product, error: "Stok tidak valid! Masukkan angka bulat 0 - 100.000." });
+    }
+
+    await ProductModel.updateProduct(req.params.id, { nama, varian, harga, deskripsi, stok });
     res.redirect('/katalog');
 };
 
@@ -102,18 +163,21 @@ exports.showDetailProduk = async (req, res) => {
 };
 
 exports.prosesTambahReview = async (req, res) => {
-    await ProductModel.addReview(req.params.id, req.body);
+    const nama = sanitizeText(req.body.nama);
+    const komentar = sanitizeText(req.body.komentar);
+    await ProductModel.addReview(req.params.id, { ...req.body, nama, komentar });
     res.redirect(`/katalog/detail/${req.params.id}`);
 };
 
 // 5. Update Stok Produk (Admin)
 exports.prosesUpdateStok = async (req, res) => {
-    const stokBaru = parseInt(req.body.stok, 10);
+    const stokBaru = Number(req.body.stok);
     if (isValidStok(stokBaru)) {
         await ProductModel.updateStok(req.params.id, stokBaru);
     }
     res.redirect('/dashboard');
 };
 
+exports.sanitizeText = sanitizeText;
 exports.isValidHarga = isValidHarga;
 exports.isValidStok = isValidStok;

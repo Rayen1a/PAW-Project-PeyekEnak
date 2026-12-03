@@ -13,6 +13,17 @@ const { setAdminLocals } = require('./middlewares/authMiddleware');
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
 
+// Middleware Keamanan (CSP, Anti-Clickjacking, No-Sniff)
+app.use((req, res, next) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('X-Frame-Options', 'DENY');
+    res.setHeader(
+        'Content-Security-Policy',
+        "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com; style-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com; img-src 'self' data: https:;"
+    );
+    next();
+});
+
 // Middleware bawaan
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
@@ -20,12 +31,16 @@ app.use(express.urlencoded({ extended: true }));
 // Implementasi Middleware Logger sesuai instruksi
 app.use(logger);
 
-// Konfigurasi Session
+// Konfigurasi Session dengan HttpOnly Cookie
 app.use(session({
     secret: process.env.SESSION_SECRET || 'peyek-enak-secret-key-2026',
     resave: false,
     saveUninitialized: false,
-    cookie: { maxAge: 1000 * 60 * 60 * 4 } // 4 jam
+    cookie: {
+        httpOnly: true,
+        sameSite: 'lax',
+        maxAge: 1000 * 60 * 60 * 4 // 4 jam
+    }
 }));
 
 // Routing

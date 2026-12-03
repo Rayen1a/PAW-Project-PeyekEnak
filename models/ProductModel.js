@@ -5,6 +5,14 @@ exports.getAllProducts = async () => {
     return result.rows;
 };
 
+exports.searchProducts = async (keyword) => {
+    const result = await db.query(
+        'SELECT * FROM products WHERE nama ILIKE $1 OR varian ILIKE $1 ORDER BY id ASC',
+        [`%${keyword}%`]
+    );
+    return result.rows;
+};
+
 exports.getProductById = async (id) => {
     const result = await db.query('SELECT * FROM products WHERE id = $1', [id]);
     return result.rows[0];
