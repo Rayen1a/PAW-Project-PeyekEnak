@@ -11,3 +11,9 @@
 ![alt text](image-10.png)
 ![alt text](image-11.png)
 ![alt text](image-12.png)
+
+// 1.Validasi Input Server-Side (144329)
+// 2.Sanitasi Input (144812 & 144824)
+// 3.HTML Escaping (145357 & 145429)
+// 4.SQL Injection (145508 & 145516)
+// 5.Cross-Site Scripting (XSS) (150032)
