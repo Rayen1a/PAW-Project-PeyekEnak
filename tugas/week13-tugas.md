@@ -66,7 +66,7 @@ Jumlah pemanggilan: 3. Prompt sama. Bagian wajib yang muncul di setiap pemanggil
 
 | Pemanggilan | Provider | prompt_tokens / promptTokenCount | completion_tokens / candidatesTokenCount | Total |
 |---|---|---|---|---|
-| 1 | gemini (`gemini-2.5-flash`) | - *(Tidak diukur sesuai arahan praktikum)* | - *(Tidak diukur sesuai arahan praktikum)* | - |
+| 1 | gemini (`gemini-3.8-flash`) | - *(Tidak diukur sesuai arahan praktikum)* | - *(Tidak diukur sesuai arahan praktikum)* | - |
 
 // 6. Analisis kualitas
 
