@@ -26,7 +26,7 @@
 // NIM: 20240140267
 // Tautan repositori: https://github.com/Rayen1a/PAW-Project-PeyekEnak
 // Tanggal pengujian: 10 Desember 2026
-// Provider yang dipakai (mock, gemini, atau openai): gemini (`gemini-2.5-flash`)
+// Provider yang dipakai (mock, gemini, atau openai): gemini (`gemini-3.8-flash`)
 
 // 2. Pengukuran relevansi dan struktur
 
