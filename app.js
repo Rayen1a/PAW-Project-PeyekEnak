@@ -8,6 +8,7 @@ const apiRoutes = require('./routes/apiRoutes');
 const webRoutes = require('./routes/webRoutes');
 const chatRoutes = require('./routes/chat.routes');
 const { setAdminLocals } = require('./middlewares/authMiddleware');
+const { initTelegramBot } = require('./services/telegram.service');
 
 // Konfigurasi View Engine (EJS)
 app.set('view engine', 'ejs');
@@ -53,6 +54,7 @@ if (require.main === module) {
     const PORT = process.env.PORT || 3000;
     app.listen(PORT, () => {
         console.log(`Server berjalan di http://localhost:${PORT}`);
+        initTelegramBot();
     });
 }
 

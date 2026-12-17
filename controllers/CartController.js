@@ -1,6 +1,7 @@
 const ProductModel = require('../models/ProductModel');
 const OrderModel = require('../models/OrderModel');
 const { validateOrderInput } = require('./OrderController');
+const { sendOrderNotification, sendLowStockNotification } = require('../services/telegram.service');
 
 function calculateCartGrandTotal(cart) {
     if (!Array.isArray(cart) || cart.length === 0) return 0;
@@ -112,9 +113,9 @@ exports.checkoutCart = async (req, res) => {
         }
     }
 
-    // 3. Simpan order & kurangi stok masing-masing produk di PostgreSQL
+    // 3. Simpan order, kurangi stok, & kirim notifikasi Telegram untuk masing-masing produk
     for (const item of cart) {
-        await OrderModel.createOrder({
+        const order = await OrderModel.createOrder({
             product_id: item.product_id,
             nama_produk: item.nama,
             varian: item.varian,
@@ -127,7 +128,13 @@ exports.checkoutCart = async (req, res) => {
             catatan: req.body.catatan ? req.body.catatan.trim() : '-'
         });
 
-        await ProductModel.kurangiStok(item.product_id, item.jumlah);
+        const updatedProduct = await ProductModel.kurangiStok(item.product_id, item.jumlah);
+
+        // Kirim notifikasi Telegram (tidak menggagalkan transaksi jika Telegram bermasalah)
+        await sendOrderNotification(order);
+        if (updatedProduct) {
+            await sendLowStockNotification(updatedProduct);
+        }
     }
 
     req.session.cart = [];

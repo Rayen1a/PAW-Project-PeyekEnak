@@ -1,5 +1,6 @@
 const ProductModel = require('../models/ProductModel');
 const OrderModel = require('../models/OrderModel');
+const { sendOrderNotification, sendLowStockNotification } = require('../services/telegram.service');
 
 // Fungsi murni untuk Unit Testing (perhitungan total transaksi)
 function calculateOrderTotal(hargaSatuan, jumlah) {
@@ -43,7 +44,7 @@ exports.showOrderForm = async (req, res) => {
     res.render('form-pesan', { product, error: null, success: null });
 };
 
-// Proses Simpan Pesanan (Beli Langsung) + Pengurangan Inventory
+// Proses Simpan Pesanan (Beli Langsung) + Pengurangan Inventory + Notifikasi Telegram
 exports.prosesOrder = async (req, res) => {
     const product = await ProductModel.getProductById(req.params.id);
     if (!product) return res.redirect('/katalog');
@@ -89,6 +90,12 @@ exports.prosesOrder = async (req, res) => {
 
     // Kurangi stok di database PostgreSQL
     const updatedProduct = await ProductModel.kurangiStok(product.id, jumlah);
+
+    // Kirim notifikasi Telegram ke admin (aman / tidak menggagalkan transaksi jika Telegram error)
+    await sendOrderNotification(order);
+    if (updatedProduct) {
+        await sendLowStockNotification(updatedProduct);
+    }
 
     res.render('form-pesan', {
         product: updatedProduct || product,
