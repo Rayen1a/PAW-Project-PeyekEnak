@@ -4,33 +4,42 @@
     <meta charset="UTF-8">
     <title>Registrasi UMKM Admin - Peyek Enak</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="/css/motion.css">
 </head>
 <body class="bg-gray-100 pb-10">
     <%- include('partials/navbar') %>
-    <div class="max-w-md mx-auto mt-12 p-6 bg-white rounded-xl shadow-md">
+    <div class="stagger-item max-w-md mx-auto mt-12 p-6 bg-white rounded-xl shadow-md border" style="--i: 0;">
         <h1 class="text-2xl font-bold text-gray-800 mb-1">Registrasi UMKM Admin</h1>
         <p class="text-sm text-gray-500 mb-6">Buat akun pengelola website Peyek Enak.</p>
 
         <% if (error) { %>
-            <div class="bg-red-100 text-red-700 p-3 rounded mb-4 text-sm font-medium"><%= error %></div>
+            <div class="stagger-item bg-red-100 text-red-700 p-3 rounded-lg mb-4 text-sm font-medium border border-red-200" style="--i: 0;">
+                <%= error %>
+            </div>
         <% } %>
 
         <form action="/register" method="POST" class="space-y-4">
-            <div>
-                <label class="block text-sm font-medium">Nama Pemilik / Admin</label>
-                <input type="text" name="nama" placeholder="Contoh: Bu Tuti" required class="w-full p-2 border rounded">
+            <div class="stagger-item" style="--i: 1;">
+                <label class="block text-sm font-medium text-gray-700">Nama Pemilik / Admin</label>
+                <input type="text" name="nama" placeholder="Contoh: Bu Tuti" required class="w-full p-2 border rounded-lg mt-1 focus:outline-none focus:ring-2 focus:ring-blue-500">
             </div>
-            <div>
-                <label class="block text-sm font-medium">Email (@gmail.com)</label>
-                <input type="email" name="email" placeholder="bututi@gmail.com" required class="w-full p-2 border rounded">
+            <div class="stagger-item" style="--i: 2;">
+                <label class="block text-sm font-medium text-gray-700">Email (@gmail.com)</label>
+                <input type="email" name="email" placeholder="bututi@gmail.com" required class="w-full p-2 border rounded-lg mt-1 focus:outline-none focus:ring-2 focus:ring-blue-500">
             </div>
-            <div>
-                <label class="block text-sm font-medium">Password</label>
-                <input type="password" name="password" placeholder="Minimal 6 karakter" required class="w-full p-2 border rounded">
+            <div class="stagger-item" style="--i: 3;">
+                <label class="block text-sm font-medium text-gray-700">Password</label>
+                <input type="password" name="password" placeholder="Minimal 6 karakter" required class="w-full p-2 border rounded-lg mt-1 focus:outline-none focus:ring-2 focus:ring-blue-500">
             </div>
-            <button type="submit" class="w-full bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700 font-semibold">Daftar Akun Admin</button>
+            <div class="stagger-item pt-1" style="--i: 4;">
+                <button type="submit" class="btn-morph w-full bg-blue-600 text-white hover:bg-blue-700 font-semibold shadow-sm" style="min-width: 100%;">
+                    <span class="morph-label">Daftar Akun Admin</span>
+                    <span class="morph-spinner"></span>
+                    <span class="morph-check">✓ Terdaftar</span>
+                </button>
+            </div>
         </form>
-        <p class="text-sm text-center text-gray-600 mt-4">
+        <p class="stagger-item text-sm text-center text-gray-600 mt-4" style="--i: 5;">
             Sudah punya akun? <a href="/login" class="text-orange-600 font-semibold hover:underline">Login di sini</a>
         </p>
     </div>
