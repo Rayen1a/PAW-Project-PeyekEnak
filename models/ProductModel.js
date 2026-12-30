@@ -51,6 +51,22 @@ exports.kurangiStok = async (id, jumlah) => {
     return result.rows[0];
 };
 
+exports.getReviewsByProductId = async (productId) => {
+    const result = await db.query(
+        'SELECT * FROM reviews WHERE product_id = $1 ORDER BY id DESC',
+        [productId]
+    );
+    return result.rows;
+};
+
+exports.addReview = async (productId, { nama, rating, komentar }) => {
+    const result = await db.query(
+        'INSERT INTO reviews (product_id, nama, rating, komentar) VALUES ($1, $2, $3, $4) RETURNING *',
+        [productId, nama, Number(rating) || 5, komentar]
+    );
+    return result.rows[0];
+};
+
 exports.deleteProduct = async (id) => {
     await db.query('DELETE FROM products WHERE id = $1', [id]);
 };
