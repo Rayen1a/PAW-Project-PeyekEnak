@@ -4,40 +4,47 @@
     <meta charset="UTF-8">
     <title>Edit Produk</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="/css/motion.css">
 </head>
 <body class="bg-gray-100 pb-10">
     <%- include('partials/navbar') %>
-    <div class="max-w-lg mx-auto mt-10 p-6 bg-white rounded-xl shadow-md">
+    <div class="stagger-item max-w-lg mx-auto mt-10 p-6 bg-white rounded-xl shadow-md border" style="--i: 0;">
         <h1 class="text-2xl font-bold mb-6 text-gray-800">Edit Produk: <%= product.nama %></h1>
 
         <% if (error) { %>
-            <div class="bg-red-100 text-red-700 p-3 rounded mb-4 text-sm font-medium"><%= error %></div>
+            <div class="stagger-item bg-red-100 text-red-700 p-3 rounded-lg mb-4 text-sm font-medium border border-red-200" style="--i: 0;"><%= error %></div>
         <% } %>
 
         <form action="/katalog/edit/<%= product.id %>" method="POST" class="space-y-4">
-            <div>
-                <label class="block text-sm font-medium">Nama Produk</label>
-                <input type="text" name="nama" value="<%= product.nama %>" required class="w-full p-2 border rounded">
+            <div class="stagger-item" style="--i: 1;">
+                <label class="block text-sm font-medium text-gray-700">Nama Produk</label>
+                <input type="text" name="nama" value="<%= product.nama %>" required class="w-full p-2 border rounded-lg mt-1 focus:outline-none focus:ring-2 focus:ring-yellow-500">
             </div>
-            <div>
-                <label class="block text-sm font-medium">Varian</label>
-                <input type="text" name="varian" value="<%= product.varian %>" required class="w-full p-2 border rounded">
+            <div class="stagger-item" style="--i: 2;">
+                <label class="block text-sm font-medium text-gray-700">Varian</label>
+                <input type="text" name="varian" value="<%= product.varian %>" required class="w-full p-2 border rounded-lg mt-1 focus:outline-none focus:ring-2 focus:ring-yellow-500">
             </div>
-            <div>
-                <label class="block text-sm font-medium">Harga (Angka Saja, Contoh: 10000)</label>
-                <input type="text" inputmode="numeric" pattern="[1-9][0-9]*" name="harga" value="<%= product.harga %>" title="Masukkan angka positif tanpa titik atau tanda minus (contoh: 10000)" required class="w-full p-2 border rounded">
+            <div class="stagger-item" style="--i: 3;">
+                <label class="block text-sm font-medium text-gray-700">Harga (Angka Saja, Contoh: 10000)</label>
+                <input type="text" inputmode="numeric" pattern="[1-9][0-9]*" name="harga" value="<%= product.harga %>" title="Masukkan angka positif tanpa titik atau tanda minus (contoh: 10000)" required class="w-full p-2 border rounded-lg mt-1 focus:outline-none focus:ring-2 focus:ring-yellow-500">
             </div>
-            <div>
-                <label class="block text-sm font-medium">Deskripsi Produk</label>
-                <textarea name="deskripsi" rows="3" required class="w-full p-2 border rounded"><%= product.deskripsi %></textarea>
+            <div class="stagger-item" style="--i: 4;">
+                <label class="block text-sm font-medium text-gray-700">Stok (Bungkus)</label>
+                <input type="number" name="stok" value="<%= product.stok %>" min="0" required class="w-full p-2 border rounded-lg mt-1 focus:outline-none focus:ring-2 focus:ring-yellow-500">
             </div>
-            <div class="flex space-x-2">
-                <a href="/katalog" class="w-1/2 text-center bg-gray-300 text-gray-800 px-4 py-2 rounded hover:bg-gray-400">Batal</a>
-                <button type="submit" class="w-1/2 bg-yellow-500 text-white px-4 py-2 rounded hover:bg-yellow-600 font-medium">Update Produk</button>
+            <div class="stagger-item" style="--i: 5;">
+                <label class="block text-sm font-medium text-gray-700">Deskripsi Produk</label>
+                <textarea name="deskripsi" rows="3" required class="w-full p-2 border rounded-lg mt-1 focus:outline-none focus:ring-2 focus:ring-yellow-500"><%= product.deskripsi %></textarea>
             </div>
-            <div>
-                <label class="block text-sm font-medium">Stok (Bungkus)</label>
-                <input type="number" name="stok" value="<%= product.stok %>" min="0" required class="w-full p-2 border rounded">
+            <div class="stagger-item flex space-x-2 pt-2" style="--i: 6;">
+                <a href="/katalog" class="spring-card w-1/2 text-center bg-gray-200 text-gray-800 px-4 py-2.5 rounded-xl hover:bg-gray-300 font-medium flex items-center justify-center transition">
+                    Batal
+                </a>
+                <button type="submit" class="btn-morph w-1/2 bg-yellow-500 text-white hover:bg-yellow-600 font-semibold shadow-sm" style="min-width: 0;">
+                    <span class="morph-label">Update Produk</span>
+                    <span class="morph-spinner"></span>
+                    <span class="morph-check">✓ Tersimpan</span>
+                </button>
             </div>
         </form>
     </div>
