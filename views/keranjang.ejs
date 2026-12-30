@@ -4,34 +4,42 @@
     <meta charset="UTF-8">
     <title>Keranjang Belanja - Peyek Enak</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="/css/motion.css">
 </head>
 <body class="bg-gray-100 pb-10">
     <%- include('partials/navbar') %>
     <div class="max-w-4xl mx-auto mt-10 p-4">
-        <h1 class="text-3xl font-bold text-gray-800 mb-6">🛒 Keranjang Belanja Anda</h1>
+        <h1 class="stagger-item text-3xl font-bold text-gray-800 mb-6" style="--i: 0;">🛒 Keranjang Belanja Anda</h1>
 
         <% if (error) { %>
-            <div class="bg-red-100 text-red-700 p-3 rounded mb-4 text-sm font-medium"><%= error %></div>
+            <div class="stagger-item bg-red-100 text-red-700 p-3 rounded-lg mb-4 text-sm font-medium border border-red-200" style="--i: 0;">
+                <%= error %>
+            </div>
         <% } %>
         <% if (success) { %>
-            <div class="bg-green-100 text-green-800 p-4 rounded mb-6 text-sm font-medium">
+            <div class="stagger-item bg-green-100 text-green-800 p-4 rounded-xl mb-6 text-sm font-medium border border-green-200" style="--i: 0;">
                 <%= success %>
                 <div class="mt-2"><a href="/katalog" class="underline font-bold">Lanjut Belanja di Katalog &rarr;</a></div>
             </div>
         <% } %>
 
         <% if (cart.length === 0) { %>
-            <div class="bg-white p-8 rounded-xl shadow text-center">
+            <div class="stagger-item bg-white p-8 rounded-xl shadow text-center" style="--i: 1;">
                 <p class="text-gray-500 mb-4">Keranjang belanja Anda masih kosong.</p>
-                <a href="/katalog" class="bg-orange-500 text-white px-5 py-2.5 rounded-lg hover:bg-orange-600 font-semibold">Lihat Katalog Produk</a>
+                <a href="/katalog" class="spring-card inline-block bg-orange-500 text-white px-5 py-2.5 rounded-xl hover:bg-orange-600 font-semibold shadow-sm">
+                    Lihat Katalog Produk
+                </a>
             </div>
         <% } else { %>
             <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <!-- Daftar Item Keranjang -->
+                <!-- Daftar Item Keranjang (Stagger 40ms per item) -->
                 <div class="md:col-span-2 bg-white p-5 rounded-xl shadow space-y-4">
                     <h2 class="text-lg font-bold text-gray-800 border-b pb-2">Daftar Produk Dipilih</h2>
-                    <% cart.forEach(item => { %>
-                        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center border-b pb-4 gap-3">
+                    <% cart.forEach((item, index) => { %>
+                        <div
+                            class="stagger-item flex flex-col sm:flex-row justify-between items-start sm:items-center border-b pb-4 gap-3"
+                            style="--i: <%= index %>;"
+                        >
                             <div>
                                 <h3 class="font-bold text-gray-800"><%= item.nama %></h3>
                                 <p class="text-xs text-gray-500">Varian: <%= item.varian %> | Rp. <%= item.harga.toLocaleString('id-ID') %>/bks</p>
@@ -39,11 +47,15 @@
                             </div>
                             <div class="flex items-center space-x-2">
                                 <form action="/keranjang/update/<%= item.product_id %>" method="POST" class="flex items-center space-x-1">
-                                    <input type="number" name="jumlah" value="<%= item.jumlah %>" min="1" class="w-16 p-1.5 border rounded text-center text-sm">
-                                    <button type="submit" class="bg-blue-600 text-white px-2.5 py-1.5 rounded text-xs hover:bg-blue-700">Ubah</button>
+                                    <input type="number" name="jumlah" value="<%= item.jumlah %>" min="1" class="w-16 p-1.5 border rounded-lg text-center text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                    <button type="submit" class="spring-card bg-blue-600 text-white px-2.5 py-1.5 rounded-lg text-xs hover:bg-blue-700 font-medium">
+                                        Ubah
+                                    </button>
                                 </form>
                                 <form action="/keranjang/hapus/<%= item.product_id %>" method="POST">
-                                    <button type="submit" class="bg-red-500 text-white px-2.5 py-1.5 rounded text-xs hover:bg-red-600">Hapus</button>
+                                    <button type="submit" class="spring-card bg-red-500 text-white px-2.5 py-1.5 rounded-lg text-xs hover:bg-red-600 font-medium">
+                                        Hapus
+                                    </button>
                                 </form>
                             </div>
                         </div>
@@ -57,28 +69,30 @@
                     </div>
                 </div>
 
-                <!-- Form Checkout -->
-                <div class="bg-white p-5 rounded-xl shadow">
+                <!-- Form Checkout (Button Morph) -->
+                <div class="stagger-item bg-white p-5 rounded-xl shadow h-fit" style="--i: 2;">
                     <h2 class="text-lg font-bold text-gray-800 border-b pb-2 mb-4">Data Pengiriman</h2>
                     <form action="/keranjang/checkout" method="POST" class="space-y-3">
                         <div>
                             <label class="block text-xs font-medium text-gray-700">Nama Pembeli</label>
-                            <input type="text" name="nama_pembeli" placeholder="Contoh: Sufri" required class="w-full p-2 border rounded text-sm">
+                            <input type="text" name="nama_pembeli" placeholder="Contoh: Sufri" required class="w-full p-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-orange-500">
                         </div>
                         <div>
                             <label class="block text-xs font-medium text-gray-700">No. WhatsApp / HP</label>
-                            <input type="text" name="kontak_pembeli" placeholder="0812xxxxxxxx" required class="w-full p-2 border rounded text-sm">
+                            <input type="text" name="kontak_pembeli" placeholder="0812xxxxxxxx" required class="w-full p-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-orange-500">
                         </div>
                         <div>
                             <label class="block text-xs font-medium text-gray-700">Alamat Lengkap</label>
-                            <textarea name="alamat" rows="2" placeholder="Alamat pengiriman..." required class="w-full p-2 border rounded text-sm"></textarea>
+                            <textarea name="alamat" rows="2" placeholder="Alamat pengiriman..." required class="w-full p-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-orange-500"></textarea>
                         </div>
                         <div>
                             <label class="block text-xs font-medium text-gray-700">Catatan (Opsional)</label>
-                            <input type="text" name="catatan" placeholder="Catatan tambahan..." class="w-full p-2 border rounded text-sm">
+                            <input type="text" name="catatan" placeholder="Catatan tambahan..." class="w-full p-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-orange-500">
                         </div>
-                        <button type="submit" class="w-full bg-green-600 text-white py-2.5 rounded-lg hover:bg-green-700 font-bold shadow mt-2">
-                            Checkout Sekarang
+                        <button type="submit" class="btn-morph w-full bg-green-600 text-white hover:bg-green-700 font-bold shadow mt-2" style="min-width: 100%;">
+                            <span class="morph-label">Checkout Sekarang</span>
+                            <span class="morph-spinner"></span>
+                            <span class="morph-check">✓ Diproses</span>
                         </button>
                     </form>
                 </div>
