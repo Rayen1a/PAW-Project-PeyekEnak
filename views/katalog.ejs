@@ -4,48 +4,100 @@
     <meta charset="UTF-8">
     <title>Katalog Produk</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="/css/motion.css">
 </head>
 <body class="bg-gray-100 pb-10">
     <%- include('partials/navbar') %>
 
-    <div class="max-w-5xl mx-auto mt-10 p-4">
-        <div class="flex justify-between items-center mb-6">
-            <h1 class="text-3xl font-bold text-gray-800">Katalog Peyek Enak</h1>
-            <% if (isAdmin) { %>
-                <a href="/katalog/tambah" class="bg-blue-600 text-white px-4 py-2 rounded shadow hover:bg-blue-700 font-medium">+ Tambah Produk</a>
+    <!-- Sticky Header Katalog + Pencarian & Filter Instan -->
+    <div class="sticky top-0 z-30 bg-white/85 backdrop-blur-md border-b border-orange-100 shadow-sm">
+        <div class="max-w-5xl mx-auto px-4 py-4 space-y-3">
+            <div class="flex flex-wrap justify-between items-center gap-3">
+                <div>
+                    <h1 class="text-2xl sm:text-3xl font-bold text-gray-800">Katalog Peyek Enak</h1>
+                    <p class="text-xs text-gray-500">Pilih varian favoritmu, stok terhubung langsung ke database.</p>
+                </div>
+                <% if (isAdmin) { %>
+                    <a href="/katalog/tambah" class="spring-card bg-blue-600 text-white px-4 py-2 rounded-lg shadow hover:bg-blue-700 font-medium text-sm">
+                        + Tambah Produk
+                    </a>
+                <% } %>
+            </div>
+
+            <!-- Form Pencarian Server-Side (Aman dari SQL Injection) -->
+            <form action="/katalog" method="GET" class="flex gap-2">
+                <input
+                    type="text"
+                    name="search"
+                    id="catalog-search-input"
+                    value="<%= typeof search !== 'undefined' ? search : '' %>"
+                    placeholder="Cari nama atau varian peyek..."
+                    class="w-full p-2.5 border rounded-lg bg-white shadow-sm focus:outline-none focus:ring-2 focus:ring-orange-500 text-sm"
+                >
+                <button type="submit" class="spring-card bg-orange-500 text-white px-5 py-2.5 rounded-lg font-medium hover:bg-orange-600 shadow-sm text-sm">
+                    Cari
+                </button>
+                <% if (typeof search !== 'undefined' && search) { %>
+                    <a href="/katalog" class="spring-card bg-gray-200 text-gray-800 px-4 py-2.5 rounded-lg font-medium hover:bg-gray-300 text-sm">
+                        Reset
+                    </a>
+                <% } %>
+            </form>
+
+            <!-- Filter Cepat (Layout Animation) -->
+            <%
+                const uniqueVariants = [...new Set(products.map(p => (p.varian || '').trim()).filter(Boolean))];
+            %>
+            <% if (uniqueVariants.length > 0) { %>
+                <div class="flex items-center gap-2 overflow-x-auto pb-1" id="variant-filters">
+                    <button type="button" data-filter="all" class="filter-chip px-3.5 py-1.5 rounded-full text-xs font-semibold bg-orange-500 text-white shadow-sm transition">
+                        Semua
+                    </button>
+                    <button type="button" data-filter="__ready__" class="filter-chip px-3.5 py-1.5 rounded-full text-xs font-semibold bg-orange-50 text-orange-700 hover:bg-orange-100 transition">
+                        Stok Tersedia
+                    </button>
+                    <% uniqueVariants.forEach(varian => { %>
+                        <button type="button" data-filter="<%= varian.toLowerCase() %>" class="filter-chip px-3.5 py-1.5 rounded-full text-xs font-semibold bg-gray-100 text-gray-700 hover:bg-orange-50 hover:text-orange-700 transition whitespace-nowrap">
+                            <%= varian %>
+                        </button>
+                    <% }) %>
+                </div>
             <% } %>
         </div>
+    </div>
 
-        <!-- Form Pencarian Produk (Aman dari SQL Injection) -->
-        <form action="/katalog" method="GET" class="mb-8 flex gap-2">
-            <input type="text" name="search" value="<%= typeof search !== 'undefined' ? search : '' %>" placeholder="Cari nama atau varian peyek..." class="w-full p-2.5 border rounded-lg bg-white shadow-sm focus:outline-none focus:ring-2 focus:ring-orange-500">
-            <button type="submit" class="bg-orange-500 text-white px-5 py-2.5 rounded-lg font-medium hover:bg-orange-600 shadow-sm">Cari</button>
-            <% if (typeof search !== 'undefined' && search) { %>
-                <a href="/katalog" class="bg-gray-300 text-gray-800 px-4 py-2.5 rounded-lg font-medium hover:bg-gray-400">Reset</a>
-            <% } %>
-        </form>
-
+    <div class="max-w-5xl mx-auto mt-6 px-4">
         <% if (products.length === 0) { %>
-            <div class="bg-white p-8 rounded-xl shadow text-center text-gray-500">
+            <div class="stagger-item bg-white p-8 rounded-xl shadow text-center text-gray-500" style="--i: 0;">
                 Produk tidak ditemukan<%= typeof search !== 'undefined' && search ? ` untuk kata kunci "${search}"` : '' %>.
             </div>
         <% } %>
-        
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <% products.forEach(product => { %>
+
+        <div id="catalog-empty-filter" class="hidden bg-white p-8 rounded-xl shadow text-center text-gray-500 mb-4">
+            Tidak ada produk yang cocok dengan filter ini.
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6" id="catalog-grid">
+            <% products.forEach((product, index) => { %>
                 <% const stokTersedia = Number(product.stok ?? 0); %>
-                <div class="bg-white p-5 rounded-xl shadow-md border hover:shadow-lg transition flex flex-col justify-between">
+                <article
+                    class="product-card stagger-item spring-card bg-white p-5 rounded-xl shadow-md border flex flex-col justify-between"
+                    style="--i: <%= index %>; view-transition-name: product-card-<%= product.id %>;"
+                    data-varian="<%= (product.varian || '').toLowerCase() %>"
+                    data-stok="<%= stokTersedia %>"
+                >
                     <div>
-                        <h2 class="text-xl font-semibold text-gray-800"><%= product.nama %></h2>
-                        <div class="flex justify-between items-center mb-2 mt-1">
+                        <h2 class="text-xl font-semibold text-gray-800" style="view-transition-name: product-title-<%= product.id %>;">
+                            <%= product.nama %>
+                        </h2>
+                        <div class="flex justify-between items-center mb-2 mt-1 gap-2">
                             <p class="text-sm text-gray-500">Varian: <%= product.varian %></p>
-                            <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full <%= stokTersedia > 0 ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700' %>">
+                            <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full whitespace-nowrap <%= stokTersedia > 0 ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700' %>">
                                 <%= stokTersedia > 0 ? `Stok: ${stokTersedia} bks` : 'Stok Habis' %>
                             </span>
                         </div>
 
-                        <!-- Format angka Rp. 10.000 -->
-                        <p class="text-2xl font-bold text-orange-500 mb-3">
+                        <p class="text-2xl font-bold text-orange-500 mb-3" style="view-transition-name: product-price-<%= product.id %>;">
                             Rp. <%= Number(product.harga).toLocaleString('id-ID') %>
                         </p>
                         <p class="text-sm text-gray-600 line-clamp-2 mb-4">
@@ -54,46 +106,105 @@
                     </div>
                     
                     <div class="space-y-2 mt-2">
-                        <!-- Tombol Pelanggan: Tambah ke Keranjang & Beli Langsung -->
                         <% if (stokTersedia > 0) { %>
                             <div class="flex space-x-2">
-                                <form action="/keranjang/tambah/<%= product.id %>" method="POST" class="w-1/2">
-                                    <button type="submit" class="w-full bg-green-600 text-white px-3 py-2 rounded-lg hover:bg-green-700 font-medium">
-                                        + Keranjang
+                                <form action="/keranjang/tambah/<%= product.id %>" method="POST" class="w-1/2 add-cart-form">
+                                    <button type="submit" class="btn-morph w-full bg-green-600 text-white hover:bg-green-700 font-medium text-sm" style="min-width: 100%;">
+                                        <span class="morph-label">+ Keranjang</span>
+                                        <span class="morph-spinner"></span>
+                                        <span class="morph-check">✓ Masuk</span>
                                     </button>
                                 </form>
-                                <a href="/katalog/pesan/<%= product.id %>" class="w-1/2 text-center bg-emerald-700 text-white px-3 py-2 rounded-lg hover:bg-emerald-800 font-medium">
+                                <a href="/katalog/pesan/<%= product.id %>" class="w-1/2 text-center bg-emerald-700 text-white px-3 py-2.5 rounded-xl hover:bg-emerald-800 font-medium text-sm flex items-center justify-center transition">
                                     Beli Langsung
                                 </a>
                             </div>
                         <% } else { %>
-                            <button disabled class="w-full bg-gray-300 text-gray-500 px-3 py-2 rounded-lg font-medium cursor-not-allowed">
+                            <button disabled class="w-full bg-gray-300 text-gray-500 px-3 py-2.5 rounded-xl font-medium cursor-not-allowed text-sm">
                                 Stok Habis
                             </button>
                         <% } %>
 
-                        <!-- Tombol Detail & Review -->
-                        <a href="/katalog/detail/<%= product.id %>" class="block text-center bg-orange-500 text-white px-3 py-2 rounded-lg hover:bg-orange-600 font-medium">
-                            Detail & Review
+                        <a href="/katalog/detail/<%= product.id %>" class="block text-center bg-orange-500 text-white px-3 py-2.5 rounded-xl hover:bg-orange-600 font-medium text-sm transition">
+                            Detail &amp; Review
                         </a>
 
-                        <!-- Tombol Khusus UMKM Admin (Hanya muncul jika sudah login) -->
                         <% if (isAdmin) { %>
                             <div class="flex space-x-2">
-                                <a href="/katalog/edit/<%= product.id %>" class="bg-yellow-500 text-white px-3 py-2 rounded-lg hover:bg-yellow-600 font-medium w-1/2 text-center">
+                                <a href="/katalog/edit/<%= product.id %>" class="bg-yellow-500 text-white px-3 py-2 rounded-lg hover:bg-yellow-600 font-medium w-1/2 text-center text-sm transition">
                                     Edit
                                 </a>
                                 <form action="/katalog/hapus/<%= product.id %>" method="POST" class="w-1/2" onsubmit="return confirm('Yakin hapus produk ini?');">
-                                    <button type="submit" class="bg-red-500 text-white px-3 py-2 rounded-lg hover:bg-red-600 font-medium w-full">
+                                    <button type="submit" class="bg-red-500 text-white px-3 py-2 rounded-lg hover:bg-red-600 font-medium w-full text-sm transition">
                                         Hapus
                                     </button>
                                 </form>
                             </div>
                         <% } %>
                     </div>
-                </div>
+                </article>
             <% }) %>
         </div>
     </div>
+
+    <script>
+        (function () {
+            const filterContainer = document.getElementById('variant-filters');
+            const cards = Array.from(document.querySelectorAll('.product-card'));
+            const emptyState = document.getElementById('catalog-empty-filter');
+
+            if (!filterContainer || cards.length === 0) return;
+
+            const chips = Array.from(filterContainer.querySelectorAll('.filter-chip'));
+
+            function applyFilter(filterValue, activeChip) {
+                const updateDOM = () => {
+                    let visibleCount = 0;
+                    cards.forEach((card) => {
+                        const varian = card.dataset.varian || '';
+                        const stok = Number(card.dataset.stok || 0);
+                        let match = true;
+
+                        if (filterValue === '__ready__') {
+                            match = stok > 0;
+                        } else if (filterValue !== 'all') {
+                            match = varian === filterValue;
+                        }
+
+                        card.style.display = match ? '' : 'none';
+                        if (match) visibleCount++;
+                    });
+
+                    if (emptyState) {
+                        emptyState.classList.toggle('hidden', visibleCount > 0);
+                    }
+
+                    chips.forEach((chip) => {
+                        const isActive = chip === activeChip;
+                        chip.classList.toggle('bg-orange-500', isActive);
+                        chip.classList.toggle('text-white', isActive);
+                        chip.classList.toggle('shadow-sm', isActive);
+                        chip.classList.toggle('bg-gray-100', !isActive && chip.dataset.filter !== '__ready__');
+                        chip.classList.toggle('text-gray-700', !isActive && chip.dataset.filter !== '__ready__');
+                        chip.classList.toggle('bg-orange-50', !isActive && chip.dataset.filter === '__ready__');
+                        chip.classList.toggle('text-orange-700', !isActive && chip.dataset.filter === '__ready__');
+                    });
+                };
+
+                // Gunakan View Transitions API untuk layout animation yang halus
+                if (document.startViewTransition) {
+                    document.startViewTransition(updateDOM);
+                } else {
+                    updateDOM();
+                }
+            }
+
+            chips.forEach((chip) => {
+                chip.addEventListener('click', () => {
+                    applyFilter(chip.dataset.filter, chip);
+                });
+            });
+        })();
+    </script>
 </body>
 </html>
