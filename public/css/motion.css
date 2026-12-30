@@ -1,0 +1,190 @@
+/* =========================================================
+   PEYEK ENAK — MOTION & UI SYSTEM
+   Spring Physics, View Transitions, Stagger, Morph, Skeleton
+   ========================================================= */
+
+:root {
+  /* Kurva Spring (membal halus, bukan linear) */
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-spring-soft: cubic-bezier(0.22, 1.15, 0.36, 1);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --stagger-step: 40ms;
+}
+
+/* 1. Cross-Document Shared Element Transition (Kartu -> Detail) */
+@view-transition {
+  navigation: auto;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.32s;
+  animation-timing-function: var(--ease-out-expo);
+}
+
+/* Transisi gambar produk saat pindah halaman */
+::view-transition-group(*) {
+  animation-duration: 0.48s;
+  animation-timing-function: var(--ease-spring-soft);
+}
+
+/* 2. Stagger 40ms per Item (Katalog, Gallery, Keranjang) */
+@keyframes stagger-spring-in {
+  0% {
+    opacity: 0;
+    transform: translateY(20px) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.stagger-item {
+  opacity: 0;
+  animation: stagger-spring-in 0.55s var(--ease-spring) forwards;
+  animation-delay: calc(var(--i, 0) * var(--stagger-step));
+}
+
+/* 3. Interaksi Hover & Press dengan Spring */
+.spring-card {
+  transition:
+    transform 0.42s var(--ease-spring),
+    box-shadow 0.35s var(--ease-out-expo);
+}
+
+.spring-card:hover {
+  transform: translateY(-6px) scale(1.015);
+  box-shadow: 0 20px 35px -12px rgba(234, 88, 12, 0.22);
+}
+
+.spring-card:active {
+  transform: translateY(-1px) scale(0.98);
+}
+
+/* 4. Button Morph: Normal -> Loading -> Success */
+.btn-morph {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-width: 140px;
+  height: 44px;
+  padding: 0 1.25rem;
+  border-radius: 0.75rem;
+  overflow: hidden;
+  transition:
+    min-width 0.42s var(--ease-spring),
+    width 0.42s var(--ease-spring),
+    border-radius 0.42s var(--ease-spring),
+    background-color 0.32s var(--ease-out-expo),
+    transform 0.28s var(--ease-spring);
+}
+
+.btn-morph:active {
+  transform: scale(0.95);
+}
+
+.btn-morph .morph-spinner,
+.btn-morph .morph-check {
+  display: none;
+}
+
+.btn-morph.is-loading {
+  min-width: 44px;
+  width: 44px;
+  padding: 0;
+  border-radius: 9999px;
+  pointer-events: none;
+}
+
+.btn-morph.is-loading .morph-label {
+  display: none;
+}
+
+.btn-morph.is-loading .morph-spinner {
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  border: 2.5px solid rgba(255, 255, 255, 0.35);
+  border-top-color: #ffffff;
+  border-radius: 9999px;
+  animation: morph-spin 0.65s linear infinite;
+}
+
+.btn-morph.is-success {
+  min-width: 132px;
+  background-color: #16a34a !important;
+  border-radius: 9999px;
+  pointer-events: none;
+}
+
+.btn-morph.is-success .morph-label {
+  display: none;
+}
+
+.btn-morph.is-success .morph-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: #ffffff;
+  font-weight: 700;
+  animation: stagger-spring-in 0.35s var(--ease-spring) forwards;
+}
+
+@keyframes morph-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* 5. Skeleton Loading Shimmer Global (Muncul saat loading lambat) */
+#global-skeleton-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(6px);
+  display: none;
+  padding: 5.5rem 1.5rem 2rem;
+}
+
+#global-skeleton-overlay.is-visible {
+  display: block;
+  animation: stagger-spring-in 0.28s var(--ease-out-expo) forwards;
+}
+
+.skeleton-shimmer {
+  background: linear-gradient(
+    90deg,
+    #f3f4f6 25%,
+    #e5e7eb 37%,
+    #f3f4f6 63%
+  );
+  background-size: 400% 100%;
+  animation: skeleton-wave 1.4s ease-in-out infinite;
+  border-radius: 0.75rem;
+}
+
+@keyframes skeleton-wave {
+  0% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0 50%;
+  }
+}
+
+/* 6. Respect Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  .stagger-item,
+  .spring-card,
+  .btn-morph,
+  .skeleton-shimmer {
+    animation: none !important;
+    transition: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
