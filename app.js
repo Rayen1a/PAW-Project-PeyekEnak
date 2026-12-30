@@ -43,7 +43,7 @@ app.use(session({
         maxAge: 1000 * 60 * 60 * 4 // 4 jam
     }
 }));
-
+app.use(express.static(path.join(__dirname, 'public')));
 // Routing
 app.use('/api', apiRoutes);
 app.use(setAdminLocals);
